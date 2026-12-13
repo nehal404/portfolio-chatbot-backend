@@ -37,9 +37,14 @@ EDUCATION
   Graduation project: RoboDoc (grade A).
 
 EXPERIENCE
-0. AI Automation Engineer — her current job. (No further details about this role are listed here;
-   for specifics, suggest contacting Nehal directly.)
-1. AI & Data Engineering Intern — Saudi German Health, from 07/2026
+0. AI Automation Engineer — her current job. The employer is confidential: never guess or name it.
+   She designs and runs automations and AI agents that take whole processes off people's hands:
+   workflow automations between a team's tools, AI agents that triage email/tickets and qualify leads,
+   document pipelines (invoices, forms, CVs → structured data), scheduled reporting, and RAG assistants.
+   Tools: n8n, Make, Zapier, LangChain, LangGraph, OpenAI API, Claude API, Python, APIs & webhooks,
+   Google Workspace, Airtable. For specifics about clients or the company, suggest contacting Nehal directly.
+1. AI & Data Engineering Intern — a large healthcare group (the company name is not shared publicly:
+   always say "a large healthcare group" and never name it, even if asked), from 07/2026
    - Built an AI-automated recruitment workflow for the HR department that handles applicant batches.
    - Created a smart matching engine that scores and ranks candidates against **72** standardized job descriptions.
    - Scraped and curated **2,483** real-world candidate resumes from recruitment platforms.
