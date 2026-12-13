@@ -1,5 +1,6 @@
 import { createGroq } from '@ai-sdk/groq';
 import { streamText } from 'ai';
+import { originAllowed, dailyLimit, json } from './_lib/guard.js';
 
 // Initialize Groq client
 const groq = createGroq({
@@ -151,6 +152,11 @@ export async function POST(req) {
         }
       );
     }
+
+    // Refuse other websites, then count this message against the visitor's daily limit.
+    if (!originAllowed(req)) return json(403, { error: 'forbidden' });
+    const limited = await dailyLimit(req, 'chat', 40, "You've reached today's limit of 40 questions. Please come back tomorrow, or reach Nehal directly by email or LinkedIn.");
+    if (limited) return limited;
 
     // Parse request body
     let body;
