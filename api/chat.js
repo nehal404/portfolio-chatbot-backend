@@ -105,6 +105,11 @@ SKILLS
 - Languages: Arabic (native), English (full professional), German (elementary).
 `;
 
+// Groq retires models periodically (llama-3.3-70b-versatile was shut down 2026-08-16,
+// which broke the assistant). Override with the GROQ_MODEL env var on Vercel instead of
+// editing code; see https://console.groq.com/docs/deprecations for replacements.
+const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
+
 // Allow streaming responses up to 30 seconds
 export const maxDuration = 30;
 
@@ -188,7 +193,7 @@ export async function POST(req) {
     const messagesWithSystem = [{ role: 'system', content: SYSTEM_PROMPT }, ...cleaned];
 
     const result = streamText({
-      model: groq('llama-3.3-70b-versatile'),
+      model: groq(MODEL),
       messages: messagesWithSystem,
       temperature: 0.5,
       maxTokens: 700,
