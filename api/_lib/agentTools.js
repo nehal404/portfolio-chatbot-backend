@@ -19,6 +19,7 @@ export const SITE_TARGETS = [
   'MNN-Slicer',
   'Smart Collar',
   'About',
+  'Journey',
   'Skills',
   'Awards',
 ];
@@ -27,7 +28,7 @@ const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
 export const TOOL_RULES = `TOOLS (you can act on the website, not just answer)
-- open_on_site: when the visitor asks to see, show or open a project or section, or when showing it clearly helps. Then reply in one short sentence.
+- open_on_site: when the visitor asks to see, show or open a project or section, or when showing it clearly helps. Sections: About, Journey (experience + education timeline), Skills (shown as "Toolkit": tools and where she used them), Awards (shown as "Recognition"). Then reply in one short sentence.
 - assess_fit: when the visitor shares a job description or a role and asks whether Nehal fits. Use only the facts above, be honest and include real gaps. Then add one short sentence.
 - contact_nehal: to pass a message to Nehal (hiring, a project, collaboration). First collect the visitor's name, email and message. Then show a one-line summary and ask them to confirm. Call the tool ONLY after they clearly confirm, such as "yes, send it". Never invent their details.
 - start_mock_interview: when the visitor wants to practise an interview or try the AI interviewer.
