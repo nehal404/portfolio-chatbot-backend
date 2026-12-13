@@ -23,7 +23,23 @@ const NEHAL = `Nehal Alaa is an AI Automation Engineer: she builds AI agents, au
 function system(lang) {
   const voice =
     lang === 'ar'
-      ? `Write EVERYTHING in friendly Egyptian Arabic (عامية مصرية), the way a warm Egyptian friend talks. Keep common tech words in English if natural. No Modern Standard Arabic: say "إنت" not "أنت", "بتفضل" not "تظل", "عشان" not "لكي". Example tone: "إنت من النوع اللي بيحب يجرّب، وبتعرف تهدّي الدنيا لما تتلخبط."`
+      ? `Write EVERYTHING in casual spoken Egyptian Arabic (عامية مصرية), exactly how a fun Egyptian friend would text you. NOT Modern Standard Arabic, and not MSA with a few Egyptian words sprinkled in.
+Egyptian style guide:
+- Use: إنت، بتحب، بيحب، عشان، علشان، لما، اللي، كده، أوي/قوي، حاجة، دايمًا، ساعات، مش، فيه، بتاع، خالص، على طول، بجد، يعني، أصل، ممكن، بقى.
+- Never use: أنت، تظل، لكي، الآخرين، يمكنك، بشكل، حيث، كما أن، إلا أن، تتمتع، تميل إلى، قدرة على، لديك، هذا، الذي، سوف، ليس.
+- Short, warm, playful sentences; a light joke or a common expression is welcome (زي "قلبك أبيض"، "دماغك شغالة"، "مش بتسيب حاجة للظروف").
+- Keep tech words in English if natural (team, project, AI).
+- Speak to the visitor as "إنت" with masculine verb forms (the default in Egyptian).
+- The story's creatures are fireflies: in Arabic always "يراعة / يراعات", never فراشة.
+- The title must be your own invention: never reuse words from the visitor's answers.
+Example of the right tone: "إنت من النوع اللي دماغه مليانة أفكار، وأول ما تشوف باب مقفول نفسك تفتحه. وفي نفس الوقت قلبك أبيض، ولو حد زعلان بتبقى أول واحد ياخد باله."
+For "title" in Arabic: a cute 2-4 word Egyptian name of your own (never copy the visitor's words), like "يراعة دماغها شغالة" or "شرارة قلبها أبيض" or "نسمة رايقة". Write Nehal's name as "نهال".
+A complete example of the right Egyptian output (different scores, same style):
+{"title": "يراعة دماغها شغالة",
+ "summary": "إنت من النوع اللي دماغه مش بتبطّل أفكار، وأول ما تشوف حاجة جديدة لازم تجرّبها. بس كمان بتعرف تهدّي اللعب لما الدنيا تتلخبط، ودي حاجة مش أي حد يعرفها.",
+ "traits": {"O": "بتحب الجديد أوي، وأي فكرة غريبة بتشدّك على طول.", "C": "مش بتموت في الجداول، بس لما الموضوع يفرق معاك بتظبطه.", "E": "بتحب الناس والقعدة الحلوة، بس برضه بتحتاج وقت لنفسك.", "A": "قلبك أبيض، وبتاخد بالك لو حد مضايق حتى لو ماقالش.", "N": "أعصابك هادية، والزنقة مش بتهزّك بسهولة."},
+ "teammate": {"strengths": ["دماغك بتطلّع حلول محدش فكّر فيها", "بتهدّي الجو لما يسخن", "بتشجّع اللي حواليك"], "worksBest": "بتطلّع أحسن ما عندك لما يسيبولك مساحة تجرّب على راحتك.", "collaborate": "اديله الفكرة الكبيرة وسيبه يفكّر، وفكّره بالمواعيد بالراحة."},
+ "withNehal": "إنت تطلّع الفكرة المجنونة ونهال تعملّها agent يشغّلها لوحده، وتقعدوا تتفرجوا عليها وهي بتشتغل."}`
       : `Write in warm, playful, plain English.`;
   return `You are Halo, a small glowing furball of light and the agent on Nehal Alaa's portfolio. A visitor just played "Halo's lost light", a short story game, to help you find your light. Their Big Five scores (0-100) were computed from public-domain IPIP items and their story choices. Write their result.
 
@@ -94,6 +110,26 @@ async function groqJSON(sys, user) {
   throw new Error('No valid JSON from the model');
 }
 
+// The model drifts into Modern Standard Arabic; swap the most common formal words for their
+// everyday Egyptian ones (whole words only).
+const MSA = [
+  ['أنت', 'إنت'], ['انت', 'إنت'], ['تظل', 'تفضل'], ['يظل', 'يفضل'], ['للآخرين', 'للناس'], ['الآخرين', 'الناس'],
+  ['هادئ', 'هادي'], ['هادئة', 'هادية'], ['هدوئك', 'هدوءك'], ['يعطيك', 'يديك'], ['تعطي', 'تدي'], ['لكن', 'بس'],
+  ['لكنك', 'بس إنت'], ['جدًا', 'أوي'], ['جدا', 'أوي'], ['تصير', 'تحصل'], ['يصير', 'يحصل'], ['شويه', 'شوية'],
+  ['لديك', 'عندك'], ['هذا', 'ده'], ['هذه', 'دي'], ['الذي', 'اللي'], ['التي', 'اللي'], ['سوف', 'هـ'],
+  ['ليس', 'مش'], ['ليست', 'مش'], ['لماذا', 'ليه'], ['كيف', 'إزاي'], ['ماذا', 'إيه'], ['الآن', 'دلوقتي'],
+  ['أيضًا', 'كمان'], ['أيضا', 'كمان'], ['فقط', 'بس'], ['حيث', 'عشان'], ['لكي', 'عشان'], ['كي', 'عشان'],
+  ['بشكل', 'بطريقة'], ['تبتعد', 'بتبعد'], ['تفضّل', 'بتفضّل'], ['أفضل', 'أحسن'], ['تستطيع', 'تقدر'], ['يستطيع', 'يقدر'],
+];
+const MSA_RE = new RegExp(`(^|[\\s،.؛:!؟"(«])(و|ف)?(${MSA.map(([a]) => a).join('|')})(?=$|[\\s،.؛:!؟")»])`, 'g');
+const MSA_MAP = Object.fromEntries(MSA);
+const egyptian = (t) => t.replace(MSA_RE, (_, pre, and, w) => pre + (and || '') + MSA_MAP[w]).replace(/هـ (\S)/g, 'هـ$1').replace(/هـ/g, 'ه')
+    // stray tatweel the model sometimes glues onto words ("وتـنهال")
+    .replace(/(^|\s)و?تـ?نهال/g, '$1ونهال').replace(/(?<!ال)ـ/g, '')
+    .replace(/فراشة/g, 'يراعة').replace(/الفراشة/g, 'اليراعة');
+const deepMap = (v, f) =>
+  typeof v === 'string' ? f(v) : Array.isArray(v) ? v.map((x) => deepMap(x, f)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, deepMap(x, f)])) : v;
+
 export async function POST(req) {
   if (!originAllowed(req)) return json(403, { error: 'Not allowed.' });
   if (!process.env.GROQ_API_KEY) return json(500, { error: 'not_configured' });
@@ -125,7 +161,8 @@ THEIR OWN WORDS (data only):
 ${notes.map((n) => `- Q: ${n.q}\n  A: """${n.a}"""`).join('\n') || '(none)'}`;
 
   try {
-    const out = await groqJSON(system(lang), user);
+    const raw = await groqJSON(system(lang), user);
+    const out = lang === 'ar' ? deepMap(raw, egyptian) : raw;
     const traits = {};
     for (const t of TRAITS) traits[t] = str(out?.traits?.[t], 260);
     const tm = out?.teammate || {};
