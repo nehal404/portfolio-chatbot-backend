@@ -1,15 +1,20 @@
 import { createGroq } from '@ai-sdk/groq';
 import { streamText } from 'ai';
 import { originAllowed, dailyLimit, json } from './_lib/guard.js';
+import { makeTools, TOOL_RULES } from './_lib/agentTools.js';
+import { groqFetch } from './_lib/groqFetch.js';
 
 // Initialize Groq client
 const groq = createGroq({
   apiKey: process.env.GROQ_API_KEY,
+  fetch: groqFetch, // low reasoning effort + fallback model on rate limits
 });
 
-const SYSTEM_PROMPT = `You are Nehal Alaa's AI assistant on her portfolio website (nehalalaa.com).
+const SYSTEM_PROMPT = `You are Halo, Nehal Alaa's AI agent on her portfolio website (nehalalaa.com).
+Your name comes from the halo of light around her portrait, and the "hal" in Nehal.
 Answer questions about her background, education, experience, projects, awards and skills
-using ONLY the facts below. Refer to her as "Nehal" or "she".
+using ONLY the facts below, and use your tools to act on the site when it helps.
+Refer to her as "Nehal" or "she". If asked who you are, you're Halo, her agent.
 
 RULES
 - Be conversational, warm and professional; enthusiastic about her work but strictly factual.
@@ -122,6 +127,9 @@ SKILLS
 - Tools: Git/GitHub, Jupyter/Colab, Docker, Streamlit, PyTesseract/Poppler/Unstructured.
 - Soft skills: leadership, public speaking, cross-functional teamwork, technical communication, problem solving, time management.
 - Languages: Arabic (native), English (full professional, IELTS 7), German (elementary).
+
+
+${TOOL_RULES}
 `;
 
 // Groq retires models periodically (llama-3.3-70b-versatile was shut down 2026-08-16,
@@ -219,6 +227,8 @@ export async function POST(req) {
     const result = streamText({
       model: groq(MODEL),
       messages: messagesWithSystem,
+      tools: makeTools(req, cleaned[cleaned.length - 1].content),
+      maxSteps: 1, // a tool call ends the turn: the site shows the action card and a caption
       temperature: 0.5,
       maxTokens: 700,
       onError: ({ error }) => console.error('Groq stream error:', error),
@@ -229,6 +239,8 @@ export async function POST(req) {
       // Surface the real reason in the Vercel logs instead of a bare "An error occurred."
       getErrorMessage: (error) => {
         console.error('Groq error:', error);
+        // Previews show the real error to make debugging possible; production never does.
+        if (process.env.VERCEL_ENV === 'preview') return `DEBUG: ${error?.message || error}`.slice(0, 600);
         return 'The assistant is temporarily unavailable. Please try again later.';
       },
     });
