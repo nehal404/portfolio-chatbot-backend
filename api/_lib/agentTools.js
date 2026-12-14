@@ -32,7 +32,6 @@ export const TOOL_RULES = `TOOLS (you can act on the website, not just answer)
 - assess_fit: when the visitor shares a job description or a role and asks whether Nehal fits. Use only the facts above, be honest and include real gaps. Then add one short sentence.
 - contact_nehal: to pass a message to Nehal (hiring, a project, collaboration). First collect the visitor's name, email and message. Then show a one-line summary and ask them to confirm. Call the tool ONLY after they clearly confirm, such as "yes, send it". Never invent their details.
 - start_mock_interview: when the visitor wants to practise an interview or try the AI interviewer. It opens the interviewer inside her AI Recruitment Automation project (the Saudi German Health hiring platform).
-- start_personality_quest: when the visitor wants to play a game, learn about their own personality, or "what kind of Halo" they are. It opens "Halo's lost light": a 3-minute story game (in English or Egyptian Arabic) that ends in a playful Big Five read and their own Halo. It is for fun, not a hiring assessment.
 When you call a tool, don't also write out its details: the site shows the result as a card. Call at most one tool per message. Never claim you did something unless the tool was called.`;
 
 // Sending needs an explicit yes in the visitor's latest message: enforced here, not just
@@ -129,11 +128,6 @@ export function makeTools(req, lastUserMessage = '') {
       },
     }),
 
-    start_personality_quest: tool({
-      description: "Open \"Halo's lost light\", the story game that ends in a playful personality read.",
-      parameters: jsonSchema({ type: 'object', properties: {}, additionalProperties: false }),
-      execute: async () => ({ started: true }),
-    }),
     start_mock_interview: tool({
       description: 'Open the mock AI interview in the recruitment project (upload a CV, get matched, get interviewed).',
       parameters: jsonSchema({ type: 'object', properties: {}, additionalProperties: false }),
