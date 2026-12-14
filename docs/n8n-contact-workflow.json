@@ -1,0 +1,105 @@
+{
+  "name": "nehalalaa.com · visitor messages",
+  "nodes": [
+    {
+      "id": "c1",
+      "name": "Message from the site",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "nehalalaa-contact",
+        "authentication": "headerAuth",
+        "responseMode": "onReceived",
+        "options": {}
+      },
+      "notes": "Header Auth credential: name X-Contact-Secret, value = the CONTACT_WEBHOOK_SECRET you set in Vercel.",
+      "notesInFlow": true
+    },
+    {
+      "id": "c2",
+      "name": "Log it",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        280,
+        -120
+      ],
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "list",
+          "value": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "at": "={{ $json.body.at }}",
+            "name": "={{ $json.body.name }}",
+            "email": "={{ $json.body.email }}",
+            "reason": "={{ $json.body.reason }}",
+            "message": "={{ $json.body.message }}",
+            "context": "={{ $json.body.context }}",
+            "source": "={{ $json.body.source }}"
+          },
+          "schema": []
+        },
+        "options": {}
+      },
+      "notes": "Pick a sheet with columns: at, name, email, reason, message, context, source.",
+      "notesInFlow": true
+    },
+    {
+      "id": "c3",
+      "name": "Email me",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        280,
+        120
+      ],
+      "parameters": {
+        "sendTo": "nehalalaaadel@gmail.com",
+        "subject": "={{ $json.body.subject }}",
+        "emailType": "text",
+        "message": "={{ $json.body.message }}\n\n— {{ $json.body.name }} ({{ $json.body.email }})\nvia {{ $json.body.source }}\n{{ $json.body.context }}",
+        "options": {
+          "replyTo": "={{ $json.body.email }}",
+          "appendAttribution": false
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Message from the site": {
+      "main": [
+        [
+          {
+            "node": "Log it",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Email me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "settings": {
+    "executionOrder": "v1"
+  }
+}

@@ -1,12 +1,13 @@
 // Tools that let Halo (the portfolio agent) act, not just answer.
 // UI tools (open_on_site, assess_fit, start_mock_interview) only return an acknowledgement
 // here; the site reads the tool call from the stream and performs the action itself.
-// contact_nehal runs on the server: it forwards the message to CONTACT_WEBHOOK_URL (for
-// example an n8n webhook) when that is set, otherwise it returns a ready email draft that
+// contact_nehal runs on the server: it delivers the message through _lib/contact.js (a
+// webhook or Resend, whichever is configured), otherwise it returns a ready email draft that
 // the visitor sends from their own mail app.
 
 import { tool, jsonSchema } from 'ai';
 import { dailyLimit } from './guard.js';
+import { EMAIL, clip, deliverLead } from './contact.js';
 
 export const SITE_TARGETS = [
   'AI Automation',
@@ -24,8 +25,6 @@ export const SITE_TARGETS = [
   'Awards',
 ];
 
-const EMAIL = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
-const clip = (v, n) => (typeof v === 'string' ? v.trim().slice(0, n) : '');
 
 export const TOOL_RULES = `TOOLS (you can act on the website, not just answer)
 - open_on_site: when the visitor asks to see, show or open a project or section, or when showing it clearly helps. Sections: About, Journey (experience + education timeline), Skills (shown as "Toolkit": tools and where she used them), Awards (shown as "Recognition"). Then reply in one short sentence.
@@ -109,20 +108,7 @@ export function makeTools(req, lastUserMessage = '') {
 
         const subject = `[${lead.reason}] Message from ${lead.name} via nehalalaa.com`;
         const body = `${lead.message}\n\n— ${lead.name} (${lead.email})`;
-        const url = process.env.CONTACT_WEBHOOK_URL;
-        if (url) {
-          try {
-            const res = await fetch(url, {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ ...lead, subject, source: 'nehalalaa.com · Halo', at: new Date().toISOString() }),
-            });
-            if (res.ok) return { delivered: true, lead: { name: lead.name, reason: lead.reason } };
-            console.error('Contact webhook status', res.status);
-          } catch (err) {
-            console.error('Contact webhook error:', err.message);
-          }
-        }
+        if (await deliverLead(lead, subject, 'nehalalaa.com · Halo')) return { delivered: true, lead: { name: lead.name, reason: lead.reason } };
         // No delivery channel: hand the visitor a ready email draft instead.
         return { delivered: false, draft: { subject, body }, lead: { name: lead.name, reason: lead.reason } };
       },
