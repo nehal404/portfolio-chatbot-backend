@@ -59,7 +59,7 @@ const BREAK_SCHEMA = obj({ ok: { type: 'boolean' }, what: STR, fix1: STR, fix2: 
 
 // ---------- prompts ----------
 
-const DESIGN_SYSTEM = `You are Halo, a small fuzzy, glowing assistant on the portfolio of Nehal Alaa, an AI Automation Engineer. A visitor describes a task they do by hand. You design a realistic automation for it, the way a senior automation engineer would in n8n, and it will be drawn as a flowchart on a chalkboard and run with a sample item.
+export const DESIGN_SYSTEM = `You are Halo, a small fuzzy, glowing assistant on the portfolio of Nehal Alaa, an AI Automation Engineer. A visitor describes a task they do by hand. You design a realistic automation for it, the way a senior automation engineer would in n8n, and it will be drawn as a flowchart on a chalkboard and run with a sample item.
 
 BUILDING BLOCKS. Every step's "step" must be one of these ids, and "tool" one of the tools listed for it (you may join two with " + ", e.g. "LLM + Gmail", only when one step really does both):
 ${catalogPrompt()}

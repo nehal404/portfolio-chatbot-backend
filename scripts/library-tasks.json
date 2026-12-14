@@ -1,0 +1,404 @@
+[
+ {
+  "id": "showroom-leads",
+  "label": "Showroom leads",
+  "keywords": [
+   "lead",
+   "leads",
+   "inquiry",
+   "inquiries",
+   "enquiry",
+   "prospect",
+   "budget",
+   "recommend",
+   "showroom",
+   "furniture",
+   "qualify",
+   "sales call",
+   "crm",
+   "hubspot"
+  ],
+  "task": "People message our furniture showroom on WhatsApp asking about sofas. I ask their budget, room size and style, recommend 2–3 pieces from our catalogue, and add the serious buyers to our CRM for a sales call."
+ },
+ {
+  "id": "supplier-invoices",
+  "label": "Supplier invoices",
+  "keywords": [
+   "invoice",
+   "bill",
+   "bills",
+   "supplier",
+   "vendor",
+   "quickbooks",
+   "xero",
+   "accounting",
+   "accounts payable",
+   "approve",
+   "pdf"
+  ],
+  "task": "Suppliers email us PDF invoices. I type each one into QuickBooks and ask my manager to approve anything above 10,000 EGP."
+ },
+ {
+  "id": "cake-orders",
+  "label": "Cake orders",
+  "keywords": [
+   "instagram",
+   "dm",
+   "dms",
+   "custom",
+   "deposit",
+   "quote",
+   "quotation",
+   "price list",
+   "bakery",
+   "cake",
+   "booking",
+   "calendar"
+  ],
+  "task": "Our bakery gets custom cake orders on Instagram DMs. I ask for the date, size and flavour, send a price from our list, take a deposit, and add it to the kitchen calendar."
+ },
+ {
+  "id": "support-inbox",
+  "label": "Support inbox",
+  "keywords": [
+   "support",
+   "ticket",
+   "tickets",
+   "complaint",
+   "complaints",
+   "faq",
+   "customer service",
+   "helpdesk",
+   "refund",
+   "question",
+   "questions",
+   "zendesk"
+  ],
+  "task": "Customer support emails come into a shared inbox. I sort them into billing, technical and other, answer the easy ones from our FAQ and forward the rest to the right person."
+ },
+ {
+  "id": "weekly-report",
+  "label": "Weekly report",
+  "keywords": [
+   "report",
+   "reports",
+   "reporting",
+   "dashboard",
+   "kpi",
+   "kpis",
+   "weekly",
+   "monthly",
+   "summary",
+   "numbers",
+   "metrics",
+   "sales figures",
+   "excel"
+  ],
+  "task": "Every Monday I pull last week's sales from three Google Sheets, write a short summary and post it to the team on Slack."
+ },
+ {
+  "id": "social-posts",
+  "label": "Social posts",
+  "keywords": [
+   "post",
+   "posts",
+   "linkedin",
+   "social",
+   "social media",
+   "blog",
+   "article",
+   "content",
+   "caption",
+   "schedule",
+   "marketing",
+   "newsletter",
+   "posting",
+   "tiktok",
+   "instagram",
+   "facebook",
+   "posts"
+  ],
+  "task": "For every new blog article we publish, I write a LinkedIn post, get it approved by marketing, then schedule it."
+ },
+ {
+  "id": "expense-receipts",
+  "label": "Expense receipts",
+  "keywords": [
+   "receipt",
+   "receipts",
+   "expense",
+   "expenses",
+   "reimbursement",
+   "petty cash",
+   "finance",
+   "claim",
+   "claims"
+  ],
+  "task": "Employees send photos of receipts on WhatsApp for expenses. I enter each one into a sheet with the amount and category, and the finance manager approves."
+ },
+ {
+  "id": "job-applications",
+  "label": "Job applications",
+  "keywords": [
+   "cv",
+   "cvs",
+   "resume",
+   "resumes",
+   "applicant",
+   "applicants",
+   "candidate",
+   "candidates",
+   "hiring",
+   "recruit",
+   "recruiting",
+   "shortlist",
+   "job"
+  ],
+  "task": "We get around 100 job applications a week by email for different roles. I read the CVs, shortlist the best for each role, and send the shortlist to the hiring manager."
+ },
+ {
+  "id": "event-signups",
+  "label": "Event sign-ups",
+  "keywords": [
+   "event",
+   "events",
+   "workshop",
+   "webinar",
+   "registration",
+   "register",
+   "signup",
+   "sign up",
+   "attendees",
+   "zoom",
+   "ticket"
+  ],
+  "task": "People register for our workshops through a Google Form. I add them to a sheet, send a confirmation with the Zoom link, and a reminder the day before."
+ },
+ {
+  "id": "google-reviews",
+  "label": "Google reviews",
+  "keywords": [
+   "review",
+   "reviews",
+   "rating",
+   "ratings",
+   "google reviews",
+   "feedback",
+   "reputation",
+   "stars",
+   "restaurant"
+  ],
+  "task": "I check our restaurant's Google reviews every day, reply to each one, and tell the manager about any bad review immediately."
+ },
+ {
+  "id": "new-hire-onboarding",
+  "label": "New hire onboarding",
+  "keywords": [
+   "onboarding",
+   "new hire",
+   "new employee",
+   "employee",
+   "welcome",
+   "contract",
+   "accounts",
+   "hr",
+   "first day"
+  ],
+  "task": "When we hire someone, I create their accounts, send a welcome email with documents to sign, and book their first-day meetings."
+ },
+ {
+  "id": "shipment-tracking",
+  "label": "Shipment questions",
+  "keywords": [
+   "shipment",
+   "shipments",
+   "tracking",
+   "track",
+   "delivery",
+   "deliveries",
+   "courier",
+   "shipping",
+   "where is my order",
+   "parcel",
+   "logistics"
+  ],
+  "task": "Customers WhatsApp us asking where their shipment is. I look up the tracking number in our system and reply with the status. Around 200 messages a week."
+ },
+ {
+  "id": "unpaid-invoices",
+  "label": "Chasing payments",
+  "keywords": [
+   "overdue",
+   "unpaid",
+   "late payment",
+   "payment reminder",
+   "chase",
+   "chasing",
+   "collection",
+   "collections",
+   "receivable",
+   "due",
+   "late",
+   "paid late",
+   "pay late",
+   "owe",
+   "owes",
+   "debt",
+   "debts",
+   "unpaid invoices",
+   "overdue invoices"
+  ],
+  "task": "At the end of each month I check which customers haven't paid their invoices and email each of them a reminder, then call the ones who are more than 30 days late."
+ },
+ {
+  "id": "meeting-notes",
+  "label": "Meeting notes",
+  "keywords": [
+   "meeting",
+   "meetings",
+   "notes",
+   "minutes",
+   "transcript",
+   "follow-up",
+   "follow up",
+   "action items",
+   "recording"
+  ],
+  "task": "After every client meeting I write up the notes, list the action items, email them to everyone who attended and add the tasks to Trello."
+ },
+ {
+  "id": "form-to-crm",
+  "label": "Website form",
+  "keywords": [
+   "form",
+   "forms",
+   "contact form",
+   "website form",
+   "google form",
+   "typeform",
+   "survey",
+   "submission",
+   "data entry",
+   "copy paste"
+  ],
+  "task": "Every time someone fills the contact form on our website, I copy their details into our spreadsheet, tag what they asked about and email them a reply."
+ },
+ {
+  "id": "email-triage",
+  "label": "Email inbox",
+  "keywords": [
+   "email",
+   "emails",
+   "inbox",
+   "mail",
+   "gmail",
+   "outlook",
+   "reply",
+   "replies",
+   "sort",
+   "forward"
+  ],
+  "task": "I answer a lot of emails every day. I read each one, decide if it's urgent, reply to the simple ones and forward the rest to my team."
+ },
+ {
+  "id": "clinic-reminders-ar",
+  "label": "تذكير العيادة",
+  "keywords": [
+   "عيادة",
+   "ميعاد",
+   "مواعيد",
+   "مريض",
+   "مرضى",
+   "تذكير",
+   "حجز",
+   "حجوزات",
+   "دكتور"
+  ],
+  "task": "عندنا عيادة أسنان والسكرتيرة بتكلم كل المرضى قبل ميعادهم بيوم تفكرهم، وبتسجل مين أكد ومين لغى."
+ },
+ {
+  "id": "whatsapp-orders-ar",
+  "label": "أوردرات الواتساب",
+  "keywords": [
+   "أوردر",
+   "أوردرات",
+   "اوردر",
+   "طلب",
+   "طلبات",
+   "واتساب",
+   "مخزن",
+   "مخزون",
+   "منتج",
+   "شحن"
+  ],
+  "task": "كل ما ييجي أوردر على الواتساب بنقله في شيت وبشوف المخزون وبأكد للعميل وبقول للمخزن يجهزه."
+ },
+ {
+  "id": "facebook-leads-ar",
+  "label": "ليدز الإعلانات",
+  "keywords": [
+   "ليد",
+   "ليدز",
+   "إعلان",
+   "إعلانات",
+   "اعلانات",
+   "فيسبوك",
+   "مبيعات",
+   "متابعة",
+   "ميزانية",
+   "مهتم",
+   "مهتمين",
+   "بياناتهم"
+  ],
+  "task": "العملاء بيسيبوا بياناتهم من إعلانات الفيسبوك، بكلمهم أسألهم محتاجين إيه وميزانيتهم قد إيه، وبسجل المهتمين في السيستم وبتابع معاهم."
+ },
+ {
+  "id": "complaints-ar",
+  "label": "الشكاوى",
+  "keywords": [
+   "شكوى",
+   "شكاوى",
+   "شكاوي",
+   "عميل زعلان",
+   "خدمة العملاء",
+   "رد",
+   "قسم",
+   "استفسار",
+   "استفسارات"
+  ],
+  "task": "الشكاوى بتيجي على الإيميل والفيسبوك، بقراها وبصنفها وببعتها للقسم المسؤول وبرد على العميل."
+ },
+ {
+  "id": "monthly-report-ar",
+  "label": "تقرير الشهر",
+  "keywords": [
+   "تقرير",
+   "تقارير",
+   "آخر الشهر",
+   "أرقام",
+   "مبيعات",
+   "إدارة",
+   "شيت",
+   "شيتات",
+   "ملخص"
+  ],
+  "task": "كل آخر شهر بجمع أرقام المبيعات من كذا شيت وبعمل تقرير وببعته للإدارة."
+ },
+ {
+  "id": "invoices-ar",
+  "label": "فواتير الموردين",
+  "keywords": [
+   "فاتورة",
+   "فواتير",
+   "مورد",
+   "موردين",
+   "حسابات",
+   "محاسبة",
+   "موافقة",
+   "مصاريف",
+   "إيصال",
+   "إيصالات"
+  ],
+  "task": "الموردين بيبعتوا فواتير PDF على الإيميل وأنا بدخلها في السيستم بإيدي وببعت للمدير يوافق على أي فاتورة فوق 10 آلاف جنيه."
+ }
+]
