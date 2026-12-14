@@ -6,6 +6,8 @@ Serverless API behind the agent on [nehalalaa.com](https://nehalalaa.com). Verce
 |---|---|
 | `POST /api/chat` | "Ask about Nehal": streams answers grounded in the facts in `SYSTEM_PROMPT`. |
 | `POST /api/interview` | Mock interview: `analyze` (CV → profile + 3 predicted job profiles), `turn` (next interviewer message), `report` (rubric scores). |
+| `POST /api/design` | Automation designer: `design` (a task in words → a workflow the site draws on a chalkboard), `break` (a visitor's "what if…?" for one step → how the automation copes). |
+| `POST /api/contact` | A visitor's message to Nehal → email (Resend) and a Google Sheet row. |
 | `GET /api/health` | Health check. |
 
 ## How the interview works
@@ -15,18 +17,29 @@ Serverless API behind the agent on [nehalalaa.com](https://nehalalaa.com). Verce
 - **Report:** scores six rubric dimensions from the transcript only, and always defers the decision to a human recruiter.
 - **Privacy:** the site strips emails, phone numbers and links before sending. CV text and answers are not stored or logged.
 
+## How the automation designer works
+
+- **Building blocks:** the model may only use the ~40 steps in `api/_lib/catalog.js` (an enum in a strict JSON schema), so every design can be drawn and maps to real n8n nodes.
+- **Checked in code:** one trigger, no loops, everything reachable, decisions with two labelled branches, and a sample run that follows real edges (`check()` in `api/design.js`). Small problems are fixed in code; anything else goes back to the model once.
+- **Numbers:** hours saved are computed on the site from `roiInputs`, never by the model.
+- **Language:** Arabic tasks get Egyptian Arabic designs; the site draws them right to left.
+- **Privacy:** emails, phone numbers and links are stripped before the model sees the task; nothing is stored.
+- **Eval:** `node scripts/eval-design.mjs [--only id1,id2] [--gap 40]` runs the tasks in `scripts/design-tasks.json` (English, Arabic and inputs that should be refused) and reports validity, language and time. It needs `GROQ_API_KEY` in the environment (`vercel env pull`).
+
 ## Guards (`api/_lib/guard.js`)
 
 - **Origin check:** requests from other websites are refused.
-- **Daily limit per visitor:** chat 40 messages, 6 interviews, 80 interview turns, 8 reports.
+- **Daily limit per visitor:** chat 40 messages, 6 interviews, 80 interview turns, 8 reports, 3 contact messages, 5 designs (and 2 a minute; 300 a day site-wide), 20 "what if" breaks.
 - **Where counts are stored:** in Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` / `KV_REST_API_TOKEN`) are set. That makes it a hard cap. Otherwise counts are kept in memory per instance, which is a soft limit.
 
 ## Environment
 
-- `GROQ_API_KEY` (required)
+- `GROQ_API_KEY` (required), or `GROQ_API_KEYS`: several comma-separated keys, each from its own account; the designer rotates over them when one is rate-limited
 - `GROQ_MODEL` (default `openai/gpt-oss-120b`)
 - `GROQ_FALLBACK_MODEL` (default `openai/gpt-oss-20b`, used when the main model is rate-limited)
 - Upstash variables (optional, see above)
+- `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (optional): email delivery for `/api/contact`
+- `CONTACT_WEBHOOK_URL`, `CONTACT_WEBHOOK_SECRET` (optional): a webhook that logs each message (the Google Apps Script in `docs/google-sheet-contact-log.gs`, or n8n)
 
 ## Deploy
 

@@ -46,13 +46,13 @@ const REDIS_URL = process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_
 const REDIS_TOKEN = process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
 const memory = new Map();
 
-async function incrementRedis(key) {
+async function incrementRedis(key, ttl = 90000) {
   const res = await fetch(`${REDIS_URL.replace(/\/$/, '')}/pipeline`, {
     method: 'POST',
     headers: { Authorization: `Bearer ${REDIS_TOKEN}`, 'Content-Type': 'application/json' },
     body: JSON.stringify([
       ['INCR', key],
-      ['EXPIRE', key, 90000, 'NX'],
+      ['EXPIRE', key, ttl, 'NX'],
     ]),
   });
   if (!res.ok) throw new Error(`Redis ${res.status}`);
@@ -83,4 +83,31 @@ export async function dailyLimit(req, bucket, limit, message) {
   }
   if (count <= limit) return null;
   return json(429, { error: 'limit', message }, { 'Retry-After': '3600' });
+}
+
+async function count(key, ttl) {
+  try {
+    return REDIS_URL && REDIS_TOKEN ? await incrementRedis(key, ttl) : incrementMemory(key);
+  } catch (err) {
+    console.error('Rate-limit store error:', err.message);
+    return incrementMemory(key);
+  }
+}
+
+/**
+ * Several limits at once, checked in order; the first one that is over wins.
+ *   { per: 'minute' | 'day', limit, message, everyone?: true }
+ * "everyone" counts all visitors together (a site-wide cap that protects the shared quota).
+ */
+export async function limits(req, bucket, rules) {
+  const now = new Date();
+  const day = now.toISOString().slice(0, 10);
+  const minute = now.toISOString().slice(0, 16);
+  const who = clientIp(req);
+  for (const r of rules) {
+    const when = r.per === 'minute' ? minute : day;
+    const n = await count(`rl:${bucket}:${r.per}:${when}:${r.everyone ? 'all' : who}`, r.per === 'minute' ? 120 : 90000);
+    if (n > r.limit) return json(429, { error: 'limit', message: r.message }, { 'Retry-After': r.per === 'minute' ? '60' : '3600' });
+  }
+  return null;
 }
