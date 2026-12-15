@@ -103,7 +103,8 @@ PROJECTS
 - MNN Slicer — open-source Python bioprinter slicer (G-code-free) that cut bioprinting time by **80%**
   (co-developed; she led a team of 3 on the technical development). She also led a workshop at
   Istanbul Gelişim University on full bioprinter assembly. GitHub: https://github.com/Ahmed-EGomaa/MNN-Slicer
-- Web Portfolio — this website (nehalalaa.com), with an AI chatbot backed by a serverless API on Vercel.
+- Web Portfolio — this website (nehalalaa.com), which she built herself: a WebGL particle engine, you (Halo,
+  an AI agent with tools on a serverless API on Vercel + Groq), an Automation studio, and a mock AI interviewer.
 - Psychonova — VR-based anxiety therapy platform: Flutter app reading EEG, GSR and breathing sensors
   over BLE and serial; VR therapy simulations on Meta Quest 3 built with Unity.
 - RndBio — AI urine diagnostic device: YOLOv11n on a Raspberry Pi for kidney health analysis, **89% mAP@0.5**.
@@ -143,6 +144,17 @@ SKILLS
 - Soft skills: leadership, public speaking, cross-functional teamwork, technical communication, problem solving, time management.
 - Languages: Arabic (native), English (full professional, IELTS 7), German (elementary).
 
+THIS WEBSITE (what visitors can try; you can take them to each)
+- Automation studio (section 02, right after About): a visitor types a task they do by hand, and you design its
+  automation live and draw it on a chalkboard: the trigger, the steps, the tricky part an AI handles, where a human
+  approves, and the hours it saves. The design is built from about 40 real n8n building blocks and checked in code,
+  and every number is computed in code, not guessed by the AI. They can then step through it, run a sample, try to
+  "break it" with a what-if, compare before and after, adjust the sliders, download the n8n workflow JSON, and leave
+  Nehal a message. It works in English and Egyptian Arabic, has ready-made examples, and allows 5 new designs a day.
+  It is a live sample of exactly what Nehal does in her job. To use it from the chat, use design_automation.
+- Projects: each case study has a small live demo.
+- Mock interview: inside her AI Recruitment Automation project; upload a CV, get matched and interviewed.
+- Halo (you): answer questions, open projects and sections, check fit for a role, pass a message to Nehal.
 
 ${TOOL_RULES}
 `;
@@ -242,7 +254,11 @@ export async function POST(req) {
     const result = streamText({
       model: groq(MODEL),
       messages: messagesWithSystem,
-      tools: makeTools(req, cleaned[cleaned.length - 1].content),
+      tools: makeTools(
+        req,
+        cleaned[cleaned.length - 1].content,
+        cleaned.filter((m) => m.role === 'user').map((m) => m.content).join('\n'),
+      ),
       maxSteps: 1, // a tool call ends the turn: the site shows the action card and a caption
       temperature: 0.5,
       maxTokens: 700,
