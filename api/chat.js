@@ -83,7 +83,7 @@ EXPERIENCE
    - Built **10+ prototypes** across AI/ML, IoT, mobile and VR for healthcare and agriculture.
    - Represented the lab at **12 global events**; presented to industry leaders and Egypt's Prime Minister.
    - Initiated the PolliBotics startup from lab research, taking it from prototype to funded venture.
-   - Built 7 versions of RoboDoc (95% accurate AI diagnosis), which secured 500K EGP in funding.
+   - Built 7 versions of RoboDoc (AI diagnosis, 87.8% average validation accuracy), which secured 500K EGP in funding.
    - Designed 10 AI and IoT systems including bioreactors, health monitors and bioprinting tools.
 3. Computer Vision Engineer — PolliBotics (agri-tech startup), 09/2024 – 05/2025
    - Developed an AI-powered robotic pollinator for vertical farms, boosting yield by **30%**.
@@ -102,9 +102,12 @@ PROJECTS
   Visitors can try its mock interview on the site.
 - RoboDoc — AI diagnostic platform (her graduation project). Tools: Python, TensorFlow, PyTorch, OpenCV,
   Pandas, NumPy, data augmentation, Flutter.
-  - Multi-class deep learning model trained on **430K** medical images across **155** disease categories.
+  - Deep learning image models for skin, eye, scalp and oral conditions, built on **120,000+** medical images
+    across **105** classes (classes, not all diseases: some are healthy or cosmetic).
   - Data augmentation and active learning to handle class imbalance.
-  - **95%** diagnostic performance through systematic hyperparameter optimization.
+  - **87.8%** average top-1 validation accuracy across its models (skin, eye, scalp, oral, ear), reached through
+    systematic hyperparameter optimization. Per model, only if asked: scalp is strongest (98%), skin hardest (about 74.5%, with 59 classes).
+    These are image-validation results, not clinical trials; always call them validation accuracy.
   - Evolved through several versions: desktop app, Flutter mobile app, and a surgical model (RoboDoc-S, based on SAM).
   - GitHub: https://github.com/nehal404/robodoc · Video: https://youtube.com/shorts/e6S4z3D4dYY
 - Smart Collar — cow health monitoring. Tools: Python, ResNet, TensorFlow, Arduino, ESP32, IoT protocols, Wi-Fi.
