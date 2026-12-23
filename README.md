@@ -3,8 +3,7 @@
 The API behind [nehalalaa.com](https://nehalalaa.com): an AI agent that can act on the page, a mock
 interviewer, and a designer that turns a sentence into a workflow. It runs on Vercel functions with Groq models, and Claude as an optional backup.
 
-The site's code is in [nehal404.github.io](https://github.com/nehal404/nehal404.github.io), and the problems
-I hit on the way are in its [lessons learned](https://github.com/nehal404/nehal404.github.io/blob/main/docs/LESSONS.md).
+The site's code is in [nehal404.github.io](https://github.com/nehal404/nehal404.github.io).
 
 ## Run your own
 
