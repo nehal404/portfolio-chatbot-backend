@@ -1,7 +1,7 @@
 # portfolio-chatbot-backend
 
 The API behind [nehalalaa.com](https://nehalalaa.com): an AI agent that can act on the page, a mock
-interviewer, and a designer that turns a sentence into a workflow. It runs on Vercel functions with Groq models.
+interviewer, and a designer that turns a sentence into a workflow. It runs on Vercel functions with Groq models, and Claude as an optional backup.
 
 The site's code is in [nehal404.github.io](https://github.com/nehal404/nehal404.github.io), and the problems
 I hit on the way are in its [lessons learned](https://github.com/nehal404/nehal404.github.io/blob/main/docs/LESSONS.md).
@@ -54,14 +54,33 @@ Then:
 ## Guards (`api/_lib/guard.js`)
 
 - **Origin check:** requests from other websites are refused.
-- **Daily limit per visitor:** chat 40 messages, 6 interviews, 80 interview turns, 8 reports, 3 contact messages, 5 designs (and 2 a minute; 300 a day site-wide), 20 "what if" breaks.
-- **Where counts are stored:** in Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` / `KV_REST_API_TOKEN`) are set. That makes it a hard cap. Visitors are stored as a code that changes every day, never as an IP address, and counts expire after about a day. Otherwise counts are kept in memory per instance, which is a soft limit.
+- **Daily limits:** per browser, with a looser limit for the whole network behind it, because people in one office or on one mobile network can share an address.
+
+  | | Per browser | Per network | Also |
+  |---|---|---|---|
+  | Chat messages | 20 | 60 | 4 a minute |
+  | Designs | 1 | 10 | 2 a minute, 2,000 a day site-wide; only finished drawings count towards the 1 |
+  | "What if" questions | 6 | 30 | 4 a minute, 5,000 a day site-wide |
+  | Mock interviews | 1 | 10 | 15 turns and 2 reports (150 and 15 per network) |
+  | Contact messages | | 3 | |
+
+- **Browser id:** the site sends a random id as `visitor`. Without one, the address counts as the visitor.
+- **Where counts are stored:** in Upstash Redis when `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN` (or `KV_REST_API_URL` / `KV_REST_API_TOKEN`) are set. That makes it a hard cap. Browsers and networks are stored as a code that changes every day, never as an id or an IP address, and counts expire after about a day. Otherwise counts are kept in memory per instance, which is a soft limit.
+
+## Claude as the backup (`api/_lib/claude.js`, `api/_lib/budget.js`)
+
+- **Order:** the main Groq model, then Claude, then the small Groq model. Without `ANTHROPIC_API_KEY`, Claude is skipped.
+- **Budget:** each day's cap is (monthly budget − spent before today) ÷ days left until the credit renews. Unspent money moves to the next days, and one busy day can't use up the month.
+- **Counting:** each call reserves the most it could cost, then the real cost replaces it. If the counts can't be read, Claude isn't used.
+- **Test:** `node scripts/test-limits.mjs` checks the limits, the budget and the order with fake services, so it costs nothing.
 
 ## Environment
 
 - `GROQ_API_KEY` (required), or `GROQ_API_KEYS`: several comma-separated keys, each from its own account; the designer rotates over them when one is rate-limited
 - `GROQ_MODEL` (default `openai/gpt-oss-120b`)
 - `GROQ_FALLBACK_MODEL` (default `openai/gpt-oss-20b`, used when the main model is rate-limited)
+- `ANTHROPIC_API_KEY` (optional): turns on the Claude backup
+- `CLAUDE_MODEL` (default `claude-haiku-5-5`), `CLAUDE_MONTHLY_BUDGET` (dollars, default 95), `CLAUDE_RENEWS_ON` (day of the month the credit renews, default 1)
 - `ALLOWED_ORIGINS`: your site's address, if it isn't nehalalaa.com
 - Upstash variables (optional, see above)
 - `RESEND_API_KEY`, `CONTACT_TO`, `CONTACT_FROM` (optional): email delivery for `/api/contact`
@@ -89,8 +108,7 @@ renders it as a card.
 | `start_mock_interview` | The site switches to the mock interview |
 
 Optional env var: `CONTACT_WEBHOOK_URL` (for example an n8n or Make webhook that emails
-or messages Nehal). `api/_lib/groqFetch.js` lowers reasoning effort on gpt-oss and falls
-back to `GROQ_FALLBACK_MODEL` (default `openai/gpt-oss-20b`) on rate limits.
+or messages Nehal). `api/_lib/groqFetch.js` lowers reasoning effort on gpt-oss.
 
 ## Licence
 

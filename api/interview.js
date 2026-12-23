@@ -10,10 +10,11 @@
 // follow-up is needed, and phrases the next question. The one-follow-up cap is enforced
 // here, because a model asked nicely to pace itself drifted in testing.
 //
-// Privacy: CV text and answers are sent to Groq to generate replies and are not stored or
+// Privacy: CV text and answers are sent to the AI model to generate replies and are not stored or
 // logged here. The site strips emails, phone numbers and links before sending.
 
-import { json, preflight, originAllowed, dailyLimit } from './_lib/guard.js';
+import { json, preflight, originAllowed, limits, giveBack } from './_lib/guard.js';
+import { claudeJSON } from './_lib/claude.js';
 import { FIELDS, FIELD_BY_ID, SENIORITY, WEIGHTS, catalogText } from './_lib/jobs.js';
 
 export const maxDuration = 30;
@@ -72,15 +73,22 @@ const clamp01 = (v) => Math.max(0, Math.min(1, Number(v) || 0));
 const str = (v, max) => (typeof v === 'string' ? v.trim().slice(0, max) : '');
 const strList = (v, n, max) => (Array.isArray(v) ? v.map((s) => str(s, max)).filter(Boolean).slice(0, n) : []);
 
-// On a rate limit (429) wait briefly and retry, then fall back to a smaller model, which
+// On a rate limit (429) Claude answers if today's budget allows (_lib/claude.js). If not, wait
+// briefly and retry, then fall back to a smaller model, which
 // has its own quota on Groq. Invalid JSON (Groq returns 400 json_validate_failed) is retried too.
 const FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL || 'openai/gpt-oss-20b';
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function groqJSON(system, user, maxTokens) {
   const models = [MODEL, MODEL, FALLBACK_MODEL];
+  let wait = 0;
   for (let attempt = 0; attempt < models.length; attempt++) {
     const model = models[attempt];
+    if (attempt === 1) {
+      const answer = await claudeJSON({ system, messages: [{ role: 'user', content: user }], maxTokens: maxTokens * 2, timeout: 18000 });
+      if (answer) return answer.data;
+      if (wait) await sleep(wait * 1000);
+    }
     const body = {
       model,
       messages: [
@@ -102,12 +110,10 @@ async function groqJSON(system, user, maxTokens) {
       const detail = await res.text().catch(() => '');
       console.error('Groq error', model, res.status, detail.slice(0, 200));
       if (res.status === 429) {
-        const wait = Math.min(Number(res.headers.get('retry-after')) || 1.5, 4);
-        if (attempt === 0) await sleep(wait * 1000);
+        wait = Math.min(Number(res.headers.get('retry-after')) || 1.5, 4);
         continue;
       }
-      if (res.status >= 500 || detail.includes('json_validate_failed')) continue;
-      throw new Error(`Groq ${res.status}`);
+      continue; // invalid JSON, an outage, a dead key or a retired model: the next one may answer
     }
     const data = await res.json();
     const content = data?.choices?.[0]?.message?.content || '';
@@ -352,10 +358,16 @@ export async function POST(req) {
     if (body.action === 'analyze') {
       const cv = str(body.cv, 14000);
       if (cv.length < 200) return json(422, { error: 'too_short', message: 'That CV looks too short. Paste more of it, or try a sample CV.' });
-      const limited = await dailyLimit(req, 'iv-analyze', 6, "You've reached today's limit of 6 mock interviews. Please come back tomorrow.");
+      const limited = await limits(req, 'iv-analyze', body.visitor, [
+        { per: 'day', limit: 1, message: "I'm in high demand, so it's one mock interview each a day. Try the ready-made candidates in “Score candidates” instead, or come back tomorrow." },
+        { per: 'day', limit: 10, whose: 'network', message: "Your network has reached today's limit of mock interviews. Please come back tomorrow." },
+      ]);
       if (limited) return limited;
       const result = await analyze(cv);
-      if (!result.ok) return json(422, { error: 'not_cv', message: "That doesn't look like a CV. Try another file, or use a sample CV." });
+      if (!result.ok) {
+        await giveBack(req, 'iv-analyze', body.visitor);
+        return json(422, { error: 'not_cv', message: "That doesn't look like a CV. Try another file, or use a sample CV." });
+      }
       return json(200, { profile: result.profile, matches: result.matches });
     }
 
@@ -365,14 +377,20 @@ export async function POST(req) {
     const history = cleanHistory(body.history);
 
     if (body.action === 'turn') {
-      const limited = await dailyLimit(req, 'iv-turn', 80, "You've reached today's interview limit. Please come back tomorrow.");
+      const limited = await limits(req, 'iv-turn', body.visitor, [
+        { per: 'day', limit: 15, message: "You've reached today's interview limit. Please come back tomorrow." },
+        { per: 'day', limit: 150, whose: 'network', message: "Your network has reached today's interview limit. Please come back tomorrow." },
+      ]);
       if (limited) return limited;
       return json(200, await turn(profile, role, history, body.state));
     }
 
     if (body.action === 'report') {
       if (history.filter((m) => m.who === 'me').length < 2) return json(422, { error: 'too_short', message: 'Answer a few questions first.' });
-      const limited = await dailyLimit(req, 'iv-report', 8, "You've reached today's limit for reports. Please come back tomorrow.");
+      const limited = await limits(req, 'iv-report', body.visitor, [
+        { per: 'day', limit: 2, message: "You've reached today's limit for reports. Please come back tomorrow." },
+        { per: 'day', limit: 15, whose: 'network', message: "Your network has reached today's limit for reports. Please come back tomorrow." },
+      ]);
       if (limited) return limited;
       return json(200, await report(profile, role, history));
     }

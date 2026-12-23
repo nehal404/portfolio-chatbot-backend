@@ -13,14 +13,14 @@
 // 3. Numbers the board shows (hours saved) are computed on the site from roiInputs, never by
 //    the model.
 //
-// Privacy: the task text goes to Groq and is not stored or logged here. Emails, phone numbers
+// Privacy: the task text goes to Groq (or Claude) and is not stored or logged here. Emails, phone numbers
 // and links are stripped before it is sent.
 
-import { json, preflight, originAllowed, limits } from './_lib/guard.js';
+import { json, preflight, originAllowed, limits, giveBack } from './_lib/guard.js';
 import { CATALOG, CATALOG_IDS, BY_ID, catalogPrompt } from './_lib/catalog.js';
 import { groqStructured, groqKeys } from './_lib/structured.js';
 
-export const maxDuration = 45;
+export const maxDuration = 60;
 
 // ---------- schema ----------
 
@@ -318,8 +318,9 @@ function hasCycle(nodes, edges) {
 
 /** task → { workflow, meta } or { refusal } */
 export async function design(task) {
+  const deadline = Date.now() + 55000; // both calls together must end before maxDuration
   const user = `The visitor's task:\n"""${task}"""`;
-  const first = await groqStructured({ system: DESIGN_SYSTEM, user, schema: DESIGN_SCHEMA, name: 'workflow', maxTokens: 4500 });
+  const first = await groqStructured({ system: DESIGN_SYSTEM, user, schema: DESIGN_SCHEMA, name: 'workflow', maxTokens: 4500, deadline });
   const meta = { model: first.model, ms: first.ms, repaired: false };
   if (!first.data.ok) return { refusal: clip(first.data.refusal, 240) || 'That one I can’t design. Tell me about a task you repeat at work, like copying orders from email into a sheet.', meta };
   let wf = normalise(first.data);
@@ -330,6 +331,7 @@ export async function design(task) {
       schema: DESIGN_SCHEMA,
       name: 'workflow',
       maxTokens: 4500,
+      deadline,
       messages: [
         { role: 'system', content: DESIGN_SYSTEM },
         { role: 'user', content: user },
@@ -389,13 +391,21 @@ export async function POST(req) {
       const task = scrub(str(body.task, 700));
       if (task.length < 12) return json(422, { error: 'too_short', message: 'Tell me a bit more: what starts it, what you do, and where it ends up.' });
       const ar = /[\u0600-\u06FF]/.test(task);
-      const limited = await limits(req, 'design', [
+      const limited = await limits(req, 'design', body.visitor, [
         { per: 'minute', limit: 2, message: ar ? 'براحة عليا! استنى دقيقة وأرسملك التانية.' : 'Easy, my chalk needs a breather! Give me a minute for the next one.' },
-        { per: 'day', limit: 5, message: ar ? 'رسمتلك 5 النهارده، ده آخري! تعالى بكرة، أو ابعت الفكرة لنهال.' : 'I’ve drawn 5 automations for you today, that’s my limit! Come back tomorrow, or send the idea to Nehal.' },
-        { per: 'day', limit: 300, everyone: true, message: ar ? 'رسمت كتير أوي النهارده وإيدي وجعتني! تعالى بكرة، أو ابعت الفكرة لنهال.' : 'I’ve drawn so many today my paw hurts! Come back tomorrow, or send your idea to Nehal.' },
+        { per: 'day', limit: 1, message: ar ? 'عليا ضغط كبير، فرسمة جديدة واحدة لكل واحد في اليوم. جرّب الأمثلة الجاهزة!' : 'I’m in high demand, so it’s one new drawing each a day. Try the ready-made examples!' },
+        { per: 'day', limit: 10, whose: 'network', message: ar ? 'رسمت كتير للشبكة بتاعتكم النهارده! تعالى بكرة، أو ابعت الفكرة لنهال.' : 'I’ve drawn a lot for your network today! Come back tomorrow, or send the idea to Nehal.' },
+        { per: 'day', limit: 2000, whose: 'everyone', message: ar ? 'رسمت كتير أوي النهارده وإيدي وجعتني! تعالى بكرة، أو ابعت الفكرة لنهال.' : 'I’ve drawn so many today my paw hurts! Come back tomorrow, or send your idea to Nehal.' },
       ]);
       if (limited) return limited;
-      const out = await design(task);
+      let out;
+      try {
+        out = await design(task);
+      } catch (err) {
+        await giveBack(req, 'design', body.visitor);
+        throw err;
+      }
+      if (!out.workflow) await giveBack(req, 'design', body.visitor); // only a finished drawing counts
       if (out.refusal) return json(200, { refusal: out.refusal });
       if (out.failed) return json(502, { error: 'invalid', message: 'My chalk snapped on that one. Try again, or describe it a little differently.' });
       return json(200, { workflow: out.workflow });
@@ -407,10 +417,11 @@ export async function POST(req) {
       if (!workflow || !workflow.nodes.some((n) => n.id === body.stepId)) return json(400, { error: 'bad_step' });
       if (what.length < 4) return json(422, { error: 'too_short', message: 'What goes wrong? Tell me in a few words.' });
       const ar = /[\u0600-\u06FF]/.test(what);
-      const limited = await limits(req, 'design-break', [
+      const limited = await limits(req, 'design-break', body.visitor, [
         { per: 'minute', limit: 4, message: ar ? 'استنى دقيقة، لسه بصلّح اللي فات!' : 'One sec, I’m still fixing the last one!' },
-        { per: 'day', limit: 20, message: ar ? 'كسّرت كفاية النهارده! تعالى بكرة.' : 'You’ve broken enough things for today! Come back tomorrow.' },
-        { per: 'day', limit: 1000, everyone: true, message: ar ? 'تعبت من التصليح النهارده! تعالى بكرة.' : 'I’ve fixed so much today I need a nap! Come back tomorrow.' },
+        { per: 'day', limit: 6, message: ar ? 'كسّرت كفاية النهارده! تعالى بكرة.' : 'You’ve broken enough things for today! Come back tomorrow.' },
+        { per: 'day', limit: 30, whose: 'network', message: ar ? 'كسّرتوا كفاية النهارده! تعالى بكرة.' : 'Your network has broken enough things for today! Come back tomorrow.' },
+        { per: 'day', limit: 5000, whose: 'everyone', message: ar ? 'تعبت من التصليح النهارده! تعالى بكرة.' : 'I’ve fixed so much today I need a nap! Come back tomorrow.' },
       ]);
       if (limited) return limited;
       return json(200, await breakStep(workflow, body.stepId, what));

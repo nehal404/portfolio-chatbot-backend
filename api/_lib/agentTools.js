@@ -23,12 +23,13 @@ export const SITE_TARGETS = [
   'Automation studio',
   'Journey',
   'Skills',
+  'Cabinet',
   'Awards',
 ];
 
 
 export const TOOL_RULES = `TOOLS (you can act on the website, not just answer)
-- open_on_site: when the visitor asks to see, show or open a project or section, or when showing it clearly helps. Sections: About, Automation studio (the chalkboard where you design automations), Journey (experience + education timeline), Skills (shown as "Toolkit": tools and where she used them), Awards (shown as "Recognition"). Then reply in one short sentence.
+- open_on_site: when the visitor asks to see, show or open a project or section, or when showing it clearly helps. Sections: About, Automation studio (the chalkboard where you design automations), Journey (experience + education timeline), Skills (shown as "Toolkit": tools and where she used them), Cabinet (her prototypes in 3D on shelves), Awards (the list under the cabinet). RoboDoc, Orion AI, PolliBotics, Oxygreen, MNN-Slicer and Smart Collar open in the cabinet, where the site picks them up. Then reply in one short sentence.
 - assess_fit: when the visitor shares a job description or a role and asks whether Nehal fits. Use only the facts above, be honest and include real gaps. Then add one short sentence.
 - contact_nehal: to pass a message to Nehal (hiring, a project, collaboration). First collect the visitor's name, email and message. Then show a one-line summary and ask them to confirm. Call the tool ONLY after they clearly confirm, such as "yes, send it". Never invent their details.
 - design_automation: ONLY when the visitor has described a real task they do by hand (what they do, with what) and wants it automated or designed. If they only ask about the studio or whether you can do it, answer in words and invite them to describe a task. If they want it but haven't said the task yet, ask in one short question what starts it, what they do, and where it ends up. Never call it with a placeholder or a question as the task. Pass the task in their own words and language (rewrite it as one clear first-person description if it's spread over several messages). It opens the Automation studio and you draw the design on the chalkboard there, so don't describe the design in the chat; reply in one short sentence.
@@ -51,7 +52,7 @@ function fromVisitor(task, userText) {
 export function makeTools(req, lastUserMessage = '', userText = lastUserMessage) {
   return {
     open_on_site: tool({
-      description: 'Open a project case study or scroll to a section of the portfolio for the visitor.',
+      description: 'Open a project case study, pick a prototype up in the cabinet, or scroll to a section of the portfolio for the visitor.',
       parameters: jsonSchema({
         type: 'object',
         properties: { target: { type: 'string', enum: SITE_TARGETS } },

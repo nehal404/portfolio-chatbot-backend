@@ -1,26 +1,26 @@
 // A fetch wrapper for the Groq provider (createGroq({ fetch: groqFetch })).
 // - Sets reasoning_effort "low" on gpt-oss models: fewer tokens per answer, which matters
 //   because the free tier allows only ~8,000 tokens per minute per model.
-// - On a rate limit (429), retries once with the fallback model, which has its own quota.
+// - Reports the response status through onStatus as soon as it's known, so the chat can switch
+//   to another model before anything has been sent to the visitor.
 
-const FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL || 'openai/gpt-oss-20b';
-
-export async function groqFetch(url, init = {}) {
-  if (!String(url).includes('/chat/completions') || typeof init.body !== 'string') return fetch(url, init);
-
-  let body;
-  try {
-    body = JSON.parse(init.body);
-  } catch {
-    return fetch(url, init);
+export const groqFetch = (onStatus) => async (url, init = {}) => {
+  let options = init;
+  if (typeof init.body === 'string') {
+    try {
+      const body = JSON.parse(init.body);
+      if (String(body.model).startsWith('openai/gpt-oss')) body.reasoning_effort = 'low';
+      options = { ...init, body: JSON.stringify(body) };
+    } catch {
+      /* not JSON: send it as it is */
+    }
   }
-  const send = (b) => {
-    if (String(b.model).startsWith('openai/gpt-oss')) b.reasoning_effort = 'low';
-    return fetch(url, { ...init, body: JSON.stringify(b) });
-  };
-
-  const res = await send(body);
-  if (res.status !== 429 || body.model === FALLBACK_MODEL) return res;
-  console.error(`Groq 429 on ${body.model}; falling back to ${FALLBACK_MODEL}`);
-  return send({ ...body, model: FALLBACK_MODEL });
-}
+  try {
+    const res = await fetch(url, options);
+    onStatus(res.status);
+    return res;
+  } catch (err) {
+    onStatus(0);
+    throw err;
+  }
+};

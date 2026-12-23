@@ -4,8 +4,11 @@
 //
 // Keys: GROQ_API_KEYS may hold several comma-separated keys (each from its own account, with its
 // own quota); GROQ_API_KEY alone works too. Each call starts on a random key, and on a rate
-// limit moves to the next one. Only when every key is limited does it wait, then fall back to
-// the smaller model, which has a separate quota.
+// limit moves to the next one. When every key is limited, Claude answers if it's set up and
+// today's budget allows (_lib/claude.js). If not, it waits, then falls back to the smaller Groq
+// model, which has a separate quota.
+
+import { claudeJSON } from './claude.js';
 
 const MODEL = process.env.GROQ_MODEL || 'openai/gpt-oss-120b';
 const FALLBACK_MODEL = process.env.GROQ_FALLBACK_MODEL || 'openai/gpt-oss-20b';
@@ -15,15 +18,28 @@ export function groqKeys() {
   return (process.env.GROQ_API_KEYS || process.env.GROQ_API_KEY || '').split(',').map((k) => k.trim()).filter(Boolean);
 }
 
-export async function groqStructured({ system, user, schema, name, maxTokens = 3000, temperature = 0.4, messages }) {
+export async function groqStructured({ system, user, schema, name, maxTokens = 3000, temperature = 0.4, messages, deadline = Date.now() + 45000 }) {
   const keys = groqKeys();
   const first = Math.floor(Math.random() * keys.length);
   // every key on the big model, then one more try after a short wait, then the small model
   const plan = [...keys.map((_, i) => [MODEL, keys[(first + i) % keys.length]]), [MODEL, keys[first]], [FALLBACK_MODEL, keys[first]]];
   const t0 = Date.now();
   let lastError = 'no attempt';
+  let wait = 0;
   for (let attempt = 0; attempt < plan.length; attempt++) {
     const [model, key] = plan[attempt];
+    if (attempt === keys.length) {
+      const chat = messages || [{ role: 'system', content: system }, { role: 'user', content: user }];
+      const answer = await claudeJSON({
+        system: chat[0].content,
+        messages: chat.slice(1),
+        schema,
+        maxTokens: maxTokens * 2, // room for its thinking
+        timeout: Math.min(35000, deadline - Date.now() - 8000), // leaves time for the small model
+      });
+      if (answer) return { ...answer, ms: Date.now() - t0 };
+      if (wait) await sleep(wait * 1000);
+    }
     const body = {
       model,
       messages: messages || [
@@ -52,11 +68,10 @@ export async function groqStructured({ system, user, schema, name, maxTokens = 3
       lastError = `${res.status} ${detail.slice(0, 200)}`;
       console.error('Groq error', model, `key ${keys.indexOf(key) + 1}/${keys.length}`, lastError.slice(0, 120));
       if (res.status === 429) {
-        if (attempt === keys.length - 1) await sleep(Math.min(Number(res.headers.get('retry-after')) || 2, 6) * 1000);
+        wait = Math.min(Number(res.headers.get('retry-after')) || 2, 6);
         continue;
       }
-      if (res.status >= 500 || res.status === 400) continue; // 400: schema validation failed upstream
-      throw new Error(`Groq ${res.status}`);
+      continue; // 400: schema validation failed upstream; 401 or 404: a dead key or a retired model
     }
     const out = await res.json();
     const content = out?.choices?.[0]?.message?.content || '';
