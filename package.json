@@ -1,8 +1,7 @@
 {
   "name": "nehal-portfolio-chatbot-backend",
   "version": "1.0.0",
-  "description": "Serverless backend for Nehal's portfolio chatbot",
-  "main": "index.js",
+  "description": "The API behind nehalalaa.com: an AI agent with tools, a mock interviewer and an automation designer, on Vercel functions and Groq.",
   "dependencies": {
     "@ai-sdk/groq": "^1.2.9",
     "ai": "^4.3.19"
@@ -21,6 +20,7 @@
     "groq",
     "vercel"
   ],
-  "author": "Nehal Alaa",
-  "license": "ISC"
+  "author": "Nehal Alaa (https://nehalalaa.com)",
+  "license": "MIT",
+  "homepage": "https://nehalalaa.com"
 }

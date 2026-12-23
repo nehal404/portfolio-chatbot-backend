@@ -9,6 +9,8 @@
 //   cold start. Good enough to stop casual abuse, not a hard cap. Add the env vars to make
 //   it hard; no code change needed.
 
+import { createHash } from 'node:crypto';
+
 export const CORS_HEADERS = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Methods': 'POST,OPTIONS',
@@ -18,6 +20,8 @@ export const CORS_HEADERS = {
 // Browsers always send Origin on cross-site POSTs. Requests from other websites are
 // refused so nobody can embed this API (and spend its quota) in their own page.
 // Non-browser clients send no Origin; they are still covered by the daily limit.
+// Running your own copy? List your site in ALLOWED_ORIGINS (comma-separated).
+const EXTRA_ORIGINS = (process.env.ALLOWED_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
 const ALLOWED_ORIGIN = /^https:\/\/(www\.)?nehalalaa\.com$|^https:\/\/nehal404\.github\.io$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/;
 
 export function json(status, data, extraHeaders = {}) {
@@ -33,7 +37,15 @@ export function preflight() {
 
 export function originAllowed(req) {
   const origin = req.headers.get('origin');
-  return !origin || ALLOWED_ORIGIN.test(origin);
+  return !origin || ALLOWED_ORIGIN.test(origin) || EXTRA_ORIGINS.includes(origin);
+}
+
+// Previews count separately, so testing never uses up a real visitor's limit.
+const SPACE = `rl:${process.env.VERCEL_ENV || 'local'}`;
+
+/** A visitor as a code that changes every day. The address itself is never stored. */
+function visitor(req, day) {
+  return createHash('sha256').update(`${day}|${clientIp(req)}|${process.env.GROQ_API_KEY || ''}`).digest('hex').slice(0, 20);
 }
 
 function clientIp(req) {
@@ -73,7 +85,7 @@ function incrementMemory(key) {
  */
 export async function dailyLimit(req, bucket, limit, message) {
   const day = new Date().toISOString().slice(0, 10);
-  const key = `rl:${bucket}:${day}:${clientIp(req)}`;
+  const key = `${SPACE}:${bucket}:${day}:${visitor(req, day)}`;
   let count;
   try {
     count = REDIS_URL && REDIS_TOKEN ? await incrementRedis(key) : incrementMemory(key);
@@ -103,10 +115,10 @@ export async function limits(req, bucket, rules) {
   const now = new Date();
   const day = now.toISOString().slice(0, 10);
   const minute = now.toISOString().slice(0, 16);
-  const who = clientIp(req);
+  const who = visitor(req, day);
   for (const r of rules) {
     const when = r.per === 'minute' ? minute : day;
-    const n = await count(`rl:${bucket}:${r.per}:${when}:${r.everyone ? 'all' : who}`, r.per === 'minute' ? 120 : 90000);
+    const n = await count(`${SPACE}:${bucket}:${r.per}:${when}:${r.everyone ? 'all' : who}`, r.per === 'minute' ? 120 : 90000);
     if (n > r.limit) return json(429, { error: 'limit', message: r.message }, { 'Retry-After': r.per === 'minute' ? '60' : '3600' });
   }
   return null;

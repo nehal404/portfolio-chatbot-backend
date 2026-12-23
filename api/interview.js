@@ -1,12 +1,11 @@
-// Mock AI interview for the portfolio (nehalalaa.com). A small, public version of the
-// recruitment platform Nehal built: CV → structured profile → predicted job profiles
-// scored with the real weighted formula → a structured interview → a rubric report.
+// Mock AI interview for the portfolio (nehalalaa.com): CV → structured profile → predicted
+// job profiles with a weighted score → a structured interview → a rubric report.
 //
 // POST { action: 'analyze', cv }                          → profile + top 3 job matches
 // POST { action: 'turn', profile, role, history, state }  → the interviewer's next message
 // POST { action: 'report', profile, role, history }       → rubric scores for the transcript
 //
-// Design carried over from the real interviewer: the question order lives in code, not in
+// The question order lives in code, not in
 // the prompt. The model only sees the current question's intent, judges whether ONE
 // follow-up is needed, and phrases the next question. The one-follow-up cap is enforced
 // here, because a model asked nicely to pace itself drifted in testing.

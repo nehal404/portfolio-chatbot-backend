@@ -69,7 +69,7 @@
         120
       ],
       "parameters": {
-        "sendTo": "nehalalaaadel@gmail.com",
+        "sendTo": "you@example.com",
         "subject": "={{ $json.body.subject }}",
         "emailType": "text",
         "message": "={{ $json.body.message }}\n\n— {{ $json.body.name }} ({{ $json.body.email }})\nvia {{ $json.body.source }}\n{{ $json.body.context }}",

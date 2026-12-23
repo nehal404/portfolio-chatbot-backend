@@ -1,6 +1,5 @@
 // Job-profile catalog for the mock-interview demo: 24 fields × 3 seniority levels = 72
-// profiles, the same shape as the real platform's 72 job descriptions. Written for the
-// demo (not taken from any employer). `req` = required skills, `pref` = nice to have.
+// profiles, written for this demo. `req` = required skills, `pref` = nice to have.
 
 export const SENIORITY = ['Junior', 'Mid-level', 'Senior'];
 
@@ -38,8 +37,5 @@ export function catalogText() {
   return FIELDS.map((f) => `${f.id}: ${f.title}, ${f.focus}. Required: ${f.req.join(', ')}. Preferred: ${f.pref.join(', ')}.`).join('\n');
 }
 
-/** Weighted-score weights from the real platform. hybrid_similarity (0.07) is batch-relative
- *  there, so it is excluded and its weight redistributed across the other five. */
-const RAW_WEIGHTS = { experience: 0.35, skills: 0.25, education: 0.15, domain: 0.1, preferred: 0.08 };
-const TOTAL = Object.values(RAW_WEIGHTS).reduce((a, b) => a + b, 0);
-export const WEIGHTS = Object.fromEntries(Object.entries(RAW_WEIGHTS).map(([k, v]) => [k, v / TOTAL]));
+/** How much each part of a CV counts, chosen for this demo. They add up to 1; change them freely. */
+export const WEIGHTS = { experience: 0.3, skills: 0.3, education: 0.15, domain: 0.15, preferred: 0.1 };
